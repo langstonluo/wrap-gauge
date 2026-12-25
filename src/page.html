@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>折行尺 · Wrap Gauge</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="name">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="9" fill="#214bc2"/>
+        <path d="M8 9h24v11H12m5-5-5 5 5 5M8 31h24" fill="none" stroke="white" stroke-width="2.7"/>
+        <path d="M24 27v5m5-3v3m-10-3v3" stroke="white" stroke-width="1.5"/>
+      </svg>
+      <strong>折行尺</strong><span>Wrap Gauge</span>
+    </div>
+    <div class="actions">
+      <span class="local" data-label="local">离线运行</span>
+      <button id="locale" lang="en">English</button>
+      <button class="blue" id="print">
+        <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+        <span data-label="print">打印校样</span>
+      </button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="entry" aria-labelledby="draft">
+    <div class="lead">
+      <h1 id="draft" data-label="headline">中英混排断行检查</h1>
+      <select id="example" aria-label="示例" data-aria="examples"></select>
+    </div>
+    <div class="inputline">
+      <div class="inputbox">
+        <input id="copy" type="text" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="180" data-aria="text" aria-label="待检查的标题">
+        <button id="clear" aria-label="清空" data-aria="clear" title="清空">×</button>
+      </div>
+      <button class="blue" id="scan" data-label="scan">重新检查</button>
+    </div>
+    <div class="selectors">
+      <label><span data-label="typeface">字体</span>
+        <select id="font"><option value="serif" data-label="serif">宋体</option><option value="sans" data-label="sans">黑体</option></select>
+      </label>
+      <label><span data-label="size">字号</span>
+        <select id="size"><option>18</option><option>22</option><option>26</option><option selected>32</option><option>38</option><option>44</option><option>52</option></select>
+      </label>
+      <label><span data-label="range">栏宽</span>
+        <select id="low"><option value="160">160–400 px</option><option value="240" selected>240–480 px</option><option value="320">320–560 px</option><option value="520">520–760 px</option></select>
+      </label>
+      <label><span data-label="source">原稿断行</span>
+        <select id="base"><option value="anywhere" data-label="anywhere">任意位置</option><option value="normal" data-label="normal">常规</option></select>
+      </label>
+      <div id="feedback" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+  <p id="warning" hidden role="alert"></p>
+  <article id="proof" aria-busy="true">
+    <div class="samples">
+      <section class="sheet">
+        <div class="sheethead"><h2 data-label="before">原稿</h2><span id="beforetag"></span></div>
+        <div class="paper"><div class="frame" id="before"></div></div>
+        <div class="verdict" id="beforeinfo"></div>
+      </section>
+      <section class="sheet">
+        <div class="sheethead"><h2 data-label="after">建议排法</h2><span id="strategy"></span></div>
+        <div class="paper"><div class="frame" id="after"></div></div>
+        <div class="verdict" id="afterinfo"></div>
+      </section>
+    </div>
+    <section class="gauge" aria-label="栏宽" data-aria="range">
+      <div class="gaugehead">
+        <h2 id="status"></h2>
+        <div class="step">
+          <button id="prev" aria-label="减少一像素" data-aria="decrease">−</button>
+          <input id="where" type="number" step="1" min="240" max="480" value="320" aria-label="当前栏宽" data-aria="width">
+          <span>px</span>
+          <button id="next" aria-label="增加一像素" data-aria="increase">+</button>
+        </div>
+        <button id="jump" class="link" data-label="jump">下一个问题区间</button>
+      </div>
+      <div class="sweep">
+        <div class="labels"><span data-label="before">原稿</span><span data-label="after">建议排法</span></div>
+        <div class="tracks">
+          <div id="bands1" class="band"></div>
+          <div id="bands2" class="band"></div>
+          <div id="cursor"></div>
+          <input type="range" min="240" max="480" value="320" step="1" id="slider" data-aria="width" aria-label="当前栏宽">
+          <div id="ticks"></div>
+        </div>
+        <div class="totals"><span id="count1"></span><span id="count2"></span></div>
+      </div>
+      <div class="gaugefoot">
+        <div class="key"><span data-label="bad">需要复核</span><span data-label="ok">通过</span></div>
+        <span id="explain"></span>
+      </div>
+    </section>
+    <section class="bottom">
+      <div>
+        <h2 data-label="diagnosis">问题区间</h2>
+        <p id="summary"></p>
+        <div id="findings"></div>
+      </div>
+      <div class="advice">
+        <h2 data-label="solution">修订说明</h2>
+        <p id="tip"></p>
+        <details class="compare"><summary id="comparetitle"></summary>
+          <table><tbody id="comparison"></tbody></table>
+        </details>
+        <div class="tools">
+          <button id="snippet" data-label="snippet">查看排版代码</button>
+          <button id="save" data-label="save">下载测量记录</button>
+        </div>
+        <details id="codebox"><summary data-label="html">可复制的 HTML</summary>
+          <textarea rows="5" readonly spellcheck="false" id="html" data-aria="html" aria-label="可复制的 HTML"></textarea>
+          <button id="clipboard" data-label="clipboard">复制代码</button>
+        </details>
+      </div>
+    </section>
+    <details id="method">
+      <summary data-label="why">检查方法与可验证依据</summary>
+      <p data-label="limitations"></p>
+      <p data-label="private"></p>
+      <p data-label="boundary"></p>
+      <div id="receipts"></div>
+    </details>
+  </article>
+  <noscript>请开启 JavaScript 在本地测量排版。 Enable JavaScript for local text measurement.</noscript>
+</main>
+<footer class="wrap"><span data-label="footer">仅在本机排版，文字不会上传</span><span>Wrap Gauge 1.0</span></footer>
+<div id="lab" aria-hidden="true"></div>
+<script>/* ENGINE */</script>
+<script>/* EVIDENCE */</script>
+<script>/* INTERFACE */</script>
+</body>
+</html>
