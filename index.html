@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>折行尺 · Wrap Gauge</title>
+<style>*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#142744;--muted:#506483;--line:#d8e1ee;--blue:#214bc2;--aqua:#056753;--rose:#aa2049;--body:"Segoe UI","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+body{margin:0;background:#f8fafe;color:var(--ink);font:15px/1.55 var(--body);font-variant-numeric:tabular-nums}
+svg{flex:none}h1,h2,p{margin:0}h1{font-size:clamp(24px,2.7vw,32px);font-weight:650;letter-spacing:-.025em;line-height:1.3}
+h2{font-size:17px;line-height:1.45;font-weight:650}select,input,button,textarea{font:inherit;color:inherit}button,select,input[type=range],summary{cursor:pointer}
+button,input,select,textarea{border:1px solid #bdcbdf;border-radius:7px;background:white}
+button{display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:38px;padding:6px 14px;font-weight:600;font-size:14px}
+button:hover:not(:disabled),select:hover{background:#edf3ff;border-color:var(--blue)}
+button:disabled{opacity:.48;cursor:default}
+button.blue{background:var(--blue);color:white;border-color:var(--blue)}
+button.blue:hover:not(:disabled){background:#163898}
+:focus-visible{outline:3px solid #6398f1;outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{width:min(1136px,calc(100% - 88px));margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.bar,.name,.actions,.inputline,.lead,.selectors,.sheethead,.gaugehead,.gaugefoot,.step,.key,.tools,footer{display:flex;align-items:center}
+.bar,.lead,.sheethead,.gaugehead,.gaugefoot,footer{justify-content:space-between}
+.bar{min-height:76px;gap:12px}
+.name{gap:12px;white-space:nowrap}
+.name strong{font-size:23px;letter-spacing:.02em}
+.name span{font-size:18px;letter-spacing:-.03em;color:var(--muted);font-weight:500}
+.actions{gap:10px}
+.local{font-size:13px;color:var(--aqua);margin-right:10px}
+.local:before{content:"";display:inline-block;margin-right:7px;width:7px;height:7px;border-radius:10px;background:#078368;vertical-align:2px}
+.entry{margin:30px 0 19px}
+.lead{margin-bottom:16px;gap:10px}
+#example{max-width:47%;font-weight:550;font-size:14px;color:var(--blue);background:transparent;border:0;padding:5px}
+.inputline{gap:10px;align-items:stretch}
+.inputbox{flex:1;position:relative;min-width:0}
+#copy{padding:12px 46px 12px 17px;min-width:0;width:100%;height:54px;font-size:19px}
+#clear{position:absolute;border:none;right:5px;top:8px;color:var(--muted);font-size:23px;font-weight:400;min-height:38px;padding:0 13px}
+#scan{padding-inline:24px;font-size:16px}
+.selectors{gap:9px 24px;flex-wrap:wrap;margin-top:12px}
+.selectors label{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.selectors select{font-weight:550;color:var(--ink);background-color:transparent;border:1px solid transparent;border-radius:4px;padding:5px 2px}
+#feedback{font-size:13px;color:var(--muted);margin-left:auto}
+#warning{background:#fff0f4;color:var(--rose);padding:11px 15px;border-left:3px solid}
+#proof[aria-busy="true"]{opacity:.5;pointer-events:none}
+.samples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid #c9d7ed;border-radius:14px 14px 0 0;overflow:hidden;
+  background:#edf3fc;background-image:radial-gradient(#b6c7e15c .9px,transparent .95px);background-size:12px 12px}
+.sheet{display:flex;flex-direction:column;min-width:0;padding:18px 25px}
+.sheet+.sheet{border-left:1px solid #c9d7ed}
+.sheethead{gap:10px}.sheethead span{color:var(--muted);font-size:13px}
+.paper{flex:1;display:grid;place-items:center;min-height:205px;padding:30px 0 18px;overflow:hidden}
+.frame{position:relative;isolation:isolate}
+.swatch{position:absolute;inset:0 auto auto 0;background:white;transform-origin:top left;box-shadow:0 0 0 12px white,0 4px 15px 12px #2f466012}
+.swatch:before{content:"";position:absolute;top:-11px;height:7px;left:0;right:0;border-inline:1px solid #7e98bc;background:repeating-linear-gradient(90deg,transparent 0 9px,#a2b6d0 9px 10px)}
+.swatch:after{content:"";position:absolute;inset:-2px 0;border-inline:1px dashed #92a8c9;pointer-events:none}
+.specimen{width:100%;margin:0;padding:0;line-height:1.55;font-weight:600;text-align:left;position:relative;z-index:1;letter-spacing:normal;direction:ltr}
+.specimen.serif{font-family:Georgia,"Noto Serif SC","Songti SC",STSong,SimSun,serif}
+.specimen.sans{font-family:"Segoe UI","Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif}
+.mark{position:absolute;background:#ffe6d9;border-bottom:3px solid #d43f60;border-radius:2px;pointer-events:none}
+.verdict{font-size:14px;font-weight:600;min-height:25px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.fail{color:var(--rose)}.pass{color:var(--aqua)}
+.verdict small{font-weight:400;margin-left:auto;color:var(--muted);font-size:12px}
+.gauge{background:white;border:1px solid #c9d7ed;border-top:none;border-radius:0 0 14px 14px;padding:19px 25px 17px}
+.gaugehead{gap:12px;flex-wrap:wrap}.gaugehead h2{margin-right:auto;letter-spacing:-.01em}
+.step{border:1px solid #bbcae0;border-radius:7px;color:var(--blue);gap:4px;overflow:hidden}
+.step button,.step input{border:none;font-size:19px;min-height:34px;line-height:1;padding:5px 11px;font-variant-numeric:tabular-nums;font-weight:600}
+.step input{-moz-appearance:textfield;appearance:textfield;width:43px;text-align:right;padding:2px 0}
+.step input::-webkit-inner-spin-button,.step input::-webkit-outer-spin-button{appearance:none}
+.step button:focus-visible,.step input:focus-visible{outline-offset:-3px}
+.step span{margin-right:5px;font-size:14px}
+.link{color:var(--blue);border:0;padding:5px}
+.sweep{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:19px;margin:20px 0 32px}
+.labels,.totals,.tracks{display:grid;grid-template-rows:21px 21px;row-gap:9px;position:relative;font-size:14px}
+.totals{text-align:right;font-weight:600;color:var(--muted)}
+.band{background:#cdeee4;position:relative;border-radius:4px;overflow:hidden}
+.band span{position:absolute;top:0;height:100%;background:repeating-linear-gradient(-50deg,#e4667f 0 3px,#f38ca0 3px 6px)}
+#cursor{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--blue);transform:translateX(-50%);pointer-events:none}
+#cursor:before{content:"";position:absolute;top:-4px;left:-5px;border-radius:7px 7px 2px 2px;width:12px;height:12px;background:var(--blue)}
+#slider{position:absolute;top:-8px;left:-8px;width:calc(100% + 16px);height:66px;margin:0;opacity:0;cursor:ew-resize}
+.tracks:has(:focus-visible){outline:3px solid #6398f1;outline-offset:5px}
+#ticks{position:absolute;top:calc(100% + 8px);left:0;right:0;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;pointer-events:none}
+.gaugefoot{gap:12px;margin-top:36px;font-size:13px;color:var(--muted)}
+.key{gap:16px;white-space:nowrap}
+.key span:before{content:"";display:inline-block;background:#cdeee4;border:1px solid #90cebc;width:12px;height:9px;margin-right:6px;border-radius:3px}
+.key span:first-child:before{background:repeating-linear-gradient(-50deg,#e4667f 0 3px,#f38ca0 3px 6px);border-color:#e57892}
+.bottom{display:grid;grid-template-columns:1fr 1fr;padding:26px 0;gap:46px}
+.bottom>div{min-width:0}
+.bottom h2{margin-bottom:10px}
+#findings>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 7px;margin-bottom:5px}
+#findings b{font-weight:500;min-width:135px;margin-right:7px;font-size:14px}
+#findings button{font-size:13px;color:var(--blue);padding:3px 8px;min-height:27px;border-radius:4px}
+#tip,#method p,#findings p,#summary{font-size:14px;line-height:1.65;color:var(--muted)}
+#summary{margin-bottom:10px}
+.compare{margin-top:6px}table{width:100%;border-collapse:collapse;font-size:13px}
+td{border-bottom:1px solid var(--line);padding:5px 7px}
+td:not(:first-child){text-align:right}.chosen{background:#dff6ee;color:#075846;font-weight:600}
+.tools{margin:14px 0;gap:8px;flex-wrap:wrap}
+#html{font:13px/1.45 ui-monospace,monospace;width:100%;resize:vertical;padding:8px}
+summary{color:var(--blue);font-size:14px;padding:6px 0}
+#codebox:not([open]){display:none}
+#method{border-top:1px solid var(--line);padding-block:14px}
+#method p{margin:8px 0}
+#receipts{font-size:13px;overflow-wrap:anywhere}
+#receipts div{margin-top:6px}
+footer.wrap{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding:18px 0 28px;gap:12px}
+#lab{position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;z-index:-1;contain:layout style}
+@media(max-width:940px){
+ .wrap{width:calc(100% - 44px)}.selectors{gap:7px 12px}.sheet{padding:16px}.local{display:none}
+ .bottom{gap:22px}.gauge{padding-inline:19px}.name span{font-size:16px}
+}
+@media(max-width:720px){
+ .wrap{width:calc(100% - 30px)}.bar{min-height:61px}.name{gap:6px}.name strong{font-size:20px}
+ .name svg{width:32px;height:32px}.name span{display:none}.actions{gap:6px}
+ .actions button{padding:6px 10px;min-height:34px;font-size:13px}
+ .entry{margin:21px 0 12px}.lead{margin-bottom:13px}h1{font-size:21px}
+ #example{max-width:42%;font-size:13px}
+ #copy{font-size:16px;padding-left:10px;padding-right:34px;height:45px}
+ #clear{top:4px;right:2px;padding-inline:8px}
+ #scan{padding:7px 11px;font-size:14px}.inputline{gap:6px}
+ .selectors{display:grid;grid-template-columns:auto auto;justify-content:space-between;margin-top:9px;gap:3px}
+ .selectors label,.selectors select{font-size:13px}.selectors select{max-width:133px}
+ #feedback{grid-column:1/-1;margin:4px 0 0;font-size:12px}
+ .samples,.bottom{grid-template-columns:1fr}.sheet{padding:12px 15px}
+ .sheet+.sheet{border:0;border-top:1px solid #c9d7ed}
+ .sheethead span{font-size:12px}h2{font-size:16px}
+ .paper{padding:22px 0 12px;min-height:130px}.verdict{font-size:13px;min-height:20px}
+ .gauge{padding:13px 14px}.gaugehead h2{width:100%}.gaugehead{gap:7px}
+ .sweep{gap:8px;margin:16px 0 31px}.labels,.totals{font-size:12px}
+ .gaugefoot{display:block;margin-top:30px;font-size:12px}.key{margin-bottom:7px}
+ .bottom{padding:21px 2px}.labels span{display:flex;align-items:center}
+ #ticks{font-size:11px}.tracks{min-width:0}footer.wrap{font-size:12px}
+}
+@media(max-width:380px){
+ .actions svg{display:none}.selectors label{font-size:12px;gap:1px}.selectors select{font-size:12px;max-width:114px}
+ .lead h1{font-size:18px}#example{max-width:38%}#ticks span:nth-child(even){display:none}
+}
+@media print{
+ @page{margin:13mm}
+ .wrap{width:100%}body{background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .actions,.inputline,.tools,#method,#codebox,#jump,#example,#feedback,#lab,.step button,#slider,.compare:not([open]),#explain{display:none!important}
+ .bar{min-height:46px}.entry{margin:12px 0}.lead{margin-bottom:5px}
+ .samples{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet{break-inside:avoid}
+ .sheet+.sheet{border-top:0;border-left:1px solid #c9d7ed}
+ .gauge,.bottom,.advice{break-inside:avoid}.bottom{gap:20px}
+ .gaugehead h2{width:auto}#findings button{color:inherit}footer{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="name">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="9" fill="#214bc2"/>
+        <path d="M8 9h24v11H12m5-5-5 5 5 5M8 31h24" fill="none" stroke="white" stroke-width="2.7"/>
+        <path d="M24 27v5m5-3v3m-10-3v3" stroke="white" stroke-width="1.5"/>
+      </svg>
+      <strong>折行尺</strong><span>Wrap Gauge</span>
+    </div>
+    <div class="actions">
+      <span class="local" data-label="local">离线运行</span>
+      <button id="locale" lang="en">English</button>
+      <button class="blue" id="print">
+        <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+        <span data-label="print">打印校样</span>
+      </button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="entry" aria-labelledby="draft">
+    <div class="lead">
+      <h1 id="draft" data-label="headline">中英混排断行检查</h1>
+      <select id="example" aria-label="示例" data-aria="examples"></select>
+    </div>
+    <div class="inputline">
+      <div class="inputbox">
+        <input id="copy" type="text" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="180" data-aria="text" aria-label="待检查的标题">
+        <button id="clear" aria-label="清空" data-aria="clear" title="清空">×</button>
+      </div>
+      <button class="blue" id="scan" data-label="scan">重新检查</button>
+    </div>
+    <div class="selectors">
+      <label><span data-label="typeface">字体</span>
+        <select id="font"><option value="serif" data-label="serif">宋体</option><option value="sans" data-label="sans">黑体</option></select>
+      </label>
+      <label><span data-label="size">字号</span>
+        <select id="size"><option>18</option><option>22</option><option>26</option><option selected>32</option><option>38</option><option>44</option><option>52</option></select>
+      </label>
+      <label><span data-label="range">栏宽</span>
+        <select id="low"><option value="160">160–400 px</option><option value="240" selected>240–480 px</option><option value="320">320–560 px</option><option value="520">520–760 px</option></select>
+      </label>
+      <label><span data-label="source">原稿断行</span>
+        <select id="base"><option value="anywhere" data-label="anywhere">任意位置</option><option value="normal" data-label="normal">常规</option></select>
+      </label>
+      <div id="feedback" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+  <p id="warning" hidden role="alert"></p>
+  <article id="proof" aria-busy="true">
+    <div class="samples">
+      <section class="sheet">
+        <div class="sheethead"><h2 data-label="before">原稿</h2><span id="beforetag"></span></div>
+        <div class="paper"><div class="frame" id="before"></div></div>
+        <div class="verdict" id="beforeinfo"></div>
+      </section>
+      <section class="sheet">
+        <div class="sheethead"><h2 data-label="after">建议排法</h2><span id="strategy"></span></div>
+        <div class="paper"><div class="frame" id="after"></div></div>
+        <div class="verdict" id="afterinfo"></div>
+      </section>
+    </div>
+    <section class="gauge" aria-label="栏宽" data-aria="range">
+      <div class="gaugehead">
+        <h2 id="status"></h2>
+        <div class="step">
+          <button id="prev" aria-label="减少一像素" data-aria="decrease">−</button>
+          <input id="where" type="number" step="1" min="240" max="480" value="320" aria-label="当前栏宽" data-aria="width">
+          <span>px</span>
+          <button id="next" aria-label="增加一像素" data-aria="increase">+</button>
+        </div>
+        <button id="jump" class="link" data-label="jump">下一个问题区间</button>
+      </div>
+      <div class="sweep">
+        <div class="labels"><span data-label="before">原稿</span><span data-label="after">建议排法</span></div>
+        <div class="tracks">
+          <div id="bands1" class="band"></div>
+          <div id="bands2" class="band"></div>
+          <div id="cursor"></div>
+          <input type="range" min="240" max="480" value="320" step="1" id="slider" data-aria="width" aria-label="当前栏宽">
+          <div id="ticks"></div>
+        </div>
+        <div class="totals"><span id="count1"></span><span id="count2"></span></div>
+      </div>
+      <div class="gaugefoot">
+        <div class="key"><span data-label="bad">需要复核</span><span data-label="ok">通过</span></div>
+        <span id="explain"></span>
+      </div>
+    </section>
+    <section class="bottom">
+      <div>
+        <h2 data-label="diagnosis">问题区间</h2>
+        <p id="summary"></p>
+        <div id="findings"></div>
+      </div>
+      <div class="advice">
+        <h2 data-label="solution">修订说明</h2>
+        <p id="tip"></p>
+        <details class="compare"><summary id="comparetitle"></summary>
+          <table><tbody id="comparison"></tbody></table>
+        </details>
+        <div class="tools">
+          <button id="snippet" data-label="snippet">查看排版代码</button>
+          <button id="save" data-label="save">下载测量记录</button>
+        </div>
+        <details id="codebox"><summary data-label="html">可复制的 HTML</summary>
+          <textarea rows="5" readonly spellcheck="false" id="html" data-aria="html" aria-label="可复制的 HTML"></textarea>
+          <button id="clipboard" data-label="clipboard">复制代码</button>
+        </details>
+      </div>
+    </section>
+    <details id="method">
+      <summary data-label="why">检查方法与可验证依据</summary>
+      <p data-label="limitations"></p>
+      <p data-label="private"></p>
+      <p data-label="boundary"></p>
+      <div id="receipts"></div>
+    </details>
+  </article>
+  <noscript>请开启 JavaScript 在本地测量排版。 Enable JavaScript for local text measurement.</noscript>
+</main>
+<footer class="wrap"><span data-label="footer">仅在本机排版，文字不会上传</span><span>Wrap Gauge 1.0</span></footer>
+<div id="lab" aria-hidden="true"></div>
+<script>// Both the browser and the independent JSON replay use the same pure evaluator.
+function makeGauge(evidence) {
+  const rule = Object.fromEntries(Object.entries(evidence).map(([id, item]) => [id, item.rule]));
+  const segmenter = new Intl.Segmenter('zh-Hans', { granularity: 'grapheme' });
+  const units = [...rule.measure.units].sort((a, b) => b.length - a.length)
+    .map(u => u.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+  const quantity = new RegExp('(?<![0-9.])\\d+(?:\\.\\d+)?[ \\u00a0\\u202f]?(?:' +
+    units + ')(?![a-zA-Z])', 'gu');
+  const isHan = s => /^\p{Script=Han}/u.test(s);
+  const escape = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  const modes = ['original', 'strict', 'joined', 'balanced'];
+
+  function prepare(text) {
+    if (typeof text !== 'string' || !text.trim() || text.length > 180 || /[\n\r\t]/.test(text)) {
+      throw new Error('Use one non-empty headline of at most 180 UTF-16 code units.');
+    }
+    const glyphs = Array.from(segmenter.segment(text), ({ index: from, segment: char }) =>
+      ({ from, to: from + char.length, char })).filter(g => g.char.trim());
+    const starts = new Set(glyphs.map(g => g.from));
+    const ends = new Set(glyphs.map(g => g.to));
+    const groups = Array.from(text.matchAll(quantity), m => ({ from: m.index, to: m.index + m[0].length }))
+      .filter(g => starts.has(g.from) && ends.has(g.to));
+    return { text, glyphs, starts, groups };
+  }
+
+  function inspect(p, width, cuts, right) {
+    if (!Number.isSafeInteger(width) || width <= 0 || !Number.isFinite(right) || right < 0 ||
+        !Array.isArray(cuts) || cuts.some((x,i) => !p.starts.has(x) ||
+          x <= (i ? cuts[i-1] : p.glyphs[0].from))) {
+      throw new Error('Incomplete or invalid line geometry');
+    }
+    const issues = [];
+    const push = (id, line, { from, to }) => issues.push({ id, line, from, to });
+    let current = [];
+    const lines = [current];
+    for (const g of p.glyphs) {
+      if (g.from === cuts[lines.length - 1]) {
+        const prev = current.at(-1);
+        if (rule.opening.marks.includes(prev.char)) push('opening',lines.length,prev);
+        if (rule.closing.marks.includes(g.char)) push('closing',lines.length + 1,g);
+        current = [];
+        lines.push(current);
+      }
+      current.push(g);
+    }
+    for (const group of p.groups) {
+      const i = cuts.findIndex(x => group.from < x && x < group.to);
+      if (i >= 0) push('measure',i+1,group);
+    }
+    if (lines.length > 1) {
+      let end = current.length;
+      while (end && rule.tail.terminal.includes(current[end-1].char)) end--;
+      if (end === 1 && isHan(current[0].char)) push('tail',lines.length,current[0]);
+    }
+    if (right > width + rule.overflow.tolerance) {
+      issues.push({ id:'overflow', over: +(right-width).toFixed(3) });
+    }
+    return issues;
+  }
+
+  function slices(p, mode) {
+    const parts = [];
+    let pos = 0;
+    for (const { from, to } of (['joined','balanced'].includes(mode) ? p.groups : [])) {
+      if (pos < from) parts.push({ start: pos, text: p.text.slice(pos,from), keep: false });
+      parts.push({ start: from, text: p.text.slice(from,to), keep: true });
+      pos = to;
+    }
+    if (pos < p.text.length) parts.push({ start: pos, text: p.text.slice(pos), keep: false });
+    return parts;
+  }
+
+  function markup(p, mode) {
+    return slices(p, mode).map(s => s.keep
+      ? '<span style="white-space:nowrap">' + escape(s.text) + '</span>' : escape(s.text)).join('');
+  }
+
+  function style(mode, input) {
+    if (!modes.includes(mode) || !['normal','anywhere'].includes(input)) throw Error('Unknown style');
+    return 'line-break:' + (mode === 'original' ? input : 'strict') + ';word-break:normal;' +
+      'overflow-wrap:normal;white-space:normal;text-wrap:' + (mode === 'balanced' ? 'balance' : 'wrap') + ';';
+  }
+
+  // Ranges are inclusive. An omitted observation cannot silently become a passing width.
+  function intervals(rows, flag = r => r.issues.length > 0) {
+    const spans = [];
+    for (const r of rows) {
+      if (!flag(r)) continue;
+      const prev = spans.at(-1);
+      if (prev && prev[1] + 1 === r.width) prev[1] = r.width;
+      else spans.push([r.width,r.width]);
+    }
+    return spans;
+  }
+
+  function evaluate(capture) {
+    const { version, text, low, high, traces } = capture;
+    if (version !== 1 || !Number.isSafeInteger(low) || !Number.isSafeInteger(high) ||
+        low < 1 || high > 4096 || high < low || !traces || !Object.hasOwn(traces, 'original') ||
+        Object.keys(traces).some(k => !modes.includes(k))) throw Error('Invalid width range or variants');
+    const p = prepare(text);
+    const results = {};
+    for (const mode of modes.filter(x => Object.hasOwn(traces, x))) {
+      const rows = [];
+      for (const tuple of traces[mode]) {
+        if (!Array.isArray(tuple) || tuple.length !== 4) throw Error('Invalid trace');
+        const [start,end,cuts,right] = tuple;
+        if (start !== low + rows.length || !Number.isSafeInteger(end) || end < start || end > high) {
+          throw Error('Missing or overlapping observations');
+        }
+        for (let width = start; width <= end; width++) {
+          const issues = inspect(p,width,cuts,right);
+          rows.push({ width, cuts, right, issues });
+        }
+      }
+      if (rows.length !== high-low+1) throw Error('Truncated capture');
+      const base = results.original?.rows || rows;
+      const over = r => r.issues.some(i => i.id === 'overflow');
+      const addedOverflow = rows.some((r,i) => over(r) && !over(base[i]));
+      const newBad = rows.filter((r,i) => r.issues.length && !base[i].issues.length).length;
+      const bad = rows.filter(r => r.issues.length).length;
+      const total = rows.reduce((n,r) => n + r.issues.length, 0);
+      results[mode] = { rows, addedOverflow, newBad, bad, total, ranges: intervals(rows) };
+    }
+    // Never trade a clean width or a fitting box for a better aggregate count.
+    let winner = 'original';
+    for (const [key, stat] of Object.entries(results)) {
+      if (stat.newBad || stat.addedOverflow) continue;
+      if (stat.bad < results[winner].bad ||
+          (stat.bad === results[winner].bad && stat.total < results[winner].total)) winner = key;
+    }
+    const resolved = results.original.rows.filter((r,i) => r.issues.length && !results[winner].rows[i].issues.length);
+    const center = Math.floor((high + low) / 2);
+    const fixed = resolved.sort((a,b) => Math.abs(a.width-center)-Math.abs(b.width-center))[0];
+    const first = results.original.rows.findIndex(r => r.issues.length);
+    return { p, results, winner, focus: fixed?.width ?? (first >= 0 ? low+first : center) };
+  }
+
+  function append(trace, width, cuts, right) {
+    const last = trace.at(-1);
+    if (last && last[1] + 1 === width && last[3] === right &&
+        last[2].length === cuts.length && last[2].every((x,i) => x === cuts[i])) last[1] = width;
+    else trace.push([width,width,cuts,right]);
+  }
+  return { rule, modes, prepare, inspect, evaluate, intervals, markup, slices, append, style };
+}
+if (typeof module !== 'undefined') module.exports = makeGauge;
+</script>
+<script>const bundle = {"index":{"measure":{"rule":{"id":"measure","query":"quantity unit","zh":"数值与单位拆分","en":"Split measurement","units":["km","cm","mm","kg","mg","ml","mL","kWh","GHz","MHz","Hz","GB","MB","px","m²","m³","m","g","L","h","°C","℃","%","公里","千米","米","厘米","毫米","千克","克","毫升","升","小时","分钟","元","折","天","份","页","张","位","名","件","个","人","岁","场"]},"objectId":"sha256-f904ca31c693af7ab62072b090214525b6da6b11bde399456a3d63ba7402860a"},"opening":{"rule":{"id":"opening","query":"opening stranded","zh":"前括号或引号留在行尾","en":"Stranded opener","marks":"（〔［｛〈《「『【〖“‘([{"},"objectId":"sha256-6313c9dd25b9c7ffa185aef2d1e38928bb96097b9579c86023964d595cfa1f70"},"closing":{"rule":{"id":"closing","query":"closing punctuation","zh":"标点落在行首","en":"Leading punctuation","marks":"，。；：！？、）〕］｝〉》」』】〗”’％,.;:!?)]}"},"objectId":"sha256-e6f8278b11c850465d2bab056205eff8ad20f68ce2e46125f578f1600f044abd"},"tail":{"rule":{"id":"tail","query":"solitary Han","zh":"末行只剩一个汉字","en":"Single Han character","terminal":"，。；：！？、）〕］｝〉》」』】〗”’％,.;:!?)]}"},"objectId":"sha256-29af2a5074af31448d7c2170499e58c8e9347300f7597b02862f8641c0027469"},"overflow":{"rule":{"id":"overflow","query":"horizontal overflow","zh":"文字超出栏宽","en":"Column overflow","tolerance":0.5},"objectId":"sha256-5bfc65714efb08892857bcace084a9ad8ae293f2bc49f36d93a1648bcc0a8844"}},"pin":{"sha256":"d108b1639998c2a35303d0a53c5275f747178ebdd7157afab92f91b683f00496","stateRoot":"sha256-7302067499b24c8dabc9d822d53805fdc8f8664e04d894127a6c80cfa0470f8f"},"records":{"measure":{"query":"quantity unit","receiptId":"qr_6e5815f75a4949fa9ec5663a","bundleSha256":"sha256-db363c7a150aff3bed8167732126e7efa86d607c7a7396976e6ed5a6b1d9e4ac"},"opening":{"query":"opening stranded","receiptId":"qr_5dd9c85a6e15460c9074b34b","bundleSha256":"sha256-28a9ca55ce6fc2ffcafee223a4e8597483a344bd2de439bfd96a6e906364f4f0"},"closing":{"query":"closing punctuation","receiptId":"qr_e5c37b962e5e4ba49318456c","bundleSha256":"sha256-84b0c08a53618c95eb758ec1bfc735082b41d43716263065ebb6e2d340c729cb"},"tail":{"query":"solitary Han","receiptId":"qr_b46cecf43b4c4192a981319e","bundleSha256":"sha256-2fc89a61f0f3898e41154aacabe24d365d1251008956cdc7fdcef2d605ca498d"},"overflow":{"query":"horizontal overflow","receiptId":"qr_d04376f55cd146078c88d6e5","bundleSha256":"sha256-57808428098cb918c74d1eb07878fc423f5e69871b3767456071befa66e47219"}}};</script>
+<script>'use strict';
+const gauge = makeGauge(bundle.index);
+const $ = id => document.getElementById(id);
+const words = {
+  local:['离线运行','Offline'],print:['打印校样','Print proof'],headline:['中英混排断行检查','Check Chinese line breaks'],
+  examples:['选择示例','Choose example'],text:['待检查的标题','Headline to check'],clear:['清空','Clear'],
+  scan:['重新检查','Check'],typeface:['字体','Type'],size:['字号','Size'],range:['栏宽','Column'],
+  source:['原稿断行','Wrapping'],serif:['宋体','Serif'],sans:['黑体','Sans'],normal:['常规','Normal'],
+  anywhere:['任意位置','Anywhere'],before:['原稿','Original'],after:['建议排法','Proposed'],
+  decrease:['减少一像素','One pixel narrower'],increase:['增加一像素','One pixel wider'],width:['当前栏宽','Current width'],
+  jump:['下一个问题区间','Next problem range'],bad:['需要复核','Review'],ok:['通过','Clear'],
+  diagnosis:['原稿的问题区间','Where the original breaks'],solution:['修订说明','What to change'],
+  snippet:['查看排版代码','Show markup'],save:['下载测量记录','Save measurements'],
+  html:['可复制的 HTML','Copyable HTML'],clipboard:['复制代码','Copy HTML'],copied:['已复制','Copied'],
+  why:['检查方法与可验证依据','Measurement details and evidence'],
+  limitations:['本工具按简体中文标题的五条编辑约定检查横排文字。每次用本机浏览器实际排版，逐像素读取字形的行位置。数值匹配只覆盖规则表列出的单位。英文单词断开、任意语言的语义、标点用法及分数格式需人工复核。','This house style covers five checks for horizontal Simplified Chinese headlines. The browser measures grapheme positions at each integer column width. Only listed units are recognized. Review English word breaks, meaning, punctuation usage and fractions separately.'],
+  private:['输入内容不离开本页。测量记录含原文和行位置，请自行保管。下方的查询凭据只含公开规则。','Text stays on this page. Downloads contain the headline and line positions. Keep them private. The receipts below cover public rules only.'],
+  boundary:['本页内置已从本地 Knolo 知识包读取的规则。凭据可用配套脚本离线重放，只核对取回的规则。浏览器、设备和字体变化会改变换行。','The tool embeds rules retrieved from a local Knolo image. The accompanying scripts replay the receipts offline to check rule retrieval. Measurements depend on the device, fonts and browser.'],
+  footer:['仅在本机排版，文字不会上传','Local layout. No text is uploaded.'],
+  initial:['保留原稿','Keep original'],strict:['严格断行','Strict wrapping'],joined:['严格断行，数值与单位同行','Strict wrapping + joined units'],
+  balanced:['数值与单位同行，均衡行长','Joined units + balanced lines'],
+  infoOriginal:['未找到能稳妥减少问题的排法。可换个说法或减小字号后重新测量。','No tested change safely improved the result. Try a shorter headline or a smaller size.'],
+  infoPass:['在当前字体、字号和宽度范围内，原稿通过五项检查，建议保留。','The original clears the five checks at the measured widths and type settings. Keep it.'],
+  infoStrict:['把标题的 line-break 设为 strict，限制中文标点附近的换行。','Set line-break to strict to constrain breaks around Chinese punctuation.'],
+  infoJoined:['启用严格断行，并用 nowrap 把识别出的数值与单位保留在同一行。','Use strict line breaking and keep each recognized quantity together with its unit using nowrap.'],
+  infoBalanced:['用严格断行保护标点，数值与单位保持同行，再用 text-wrap: balance 均衡行长。','Use strict breaks, keep measurements intact and balance the lines with text-wrap: balance.'],
+  busy:['正在测量…','Measuring…'],ready:['已测 241 个栏宽','241 widths measured'],demo:['使用示例','Examples'],
+  empty:['请先输入一行标题。','Enter a headline first.'],unsupported:['此浏览器无法测量字形，请使用新版 Chrome、Edge 或 Safari。','Grapheme measurements require a recent Chrome, Edge or Safari browser.'],
+  note:['拖动蓝线或用方向键逐像素查看。','Drag the blue line or use arrow keys to step by one pixel.'],
+  fallback:['代码已选中，请手动复制','Selected. Copy manually.'],lineclear:['未发现断行问题','No flags at this width'],
+  clean:['该范围内没有新增问题。','No previously clear width was lost.'],
+  ids:['内置规则包','Bundled rule image'],units:['匹配的单位','Recognized units'],line:['行','line'],
+  review:['已选区间','Selected range'],scale:['缩放','Scale']
+};
+const examples = [
+  ['海岛步道','Island walk','日落之前，沿海岸走 12 km 去看灯塔。','normal'],
+  ['书店夜读','Bookshop','周六夜读《月光来信》，欢迎带一位朋友。','anywhere'],
+  ['手冲咖啡','Coffee lab','单人份咖啡，先注入 36 mL 热水再等 30 秒。','normal'],
+  ['展览标题','Exhibition','风穿过庭院，落在一张白纸上。','normal'],
+  ['长单词','Long word','一封寄给 TheUnusuallyLongBookshopByTheSea 的信。','anywhere']
+];
+let lang = /^zh/i.test(navigator.language) ? 0 : 1;
+let current = null, width = 320, runId = 0, pending, composing = false;
+const say = (zh,en) => lang ? en : zh;
+const w = key => words[key][lang];
+const label = id => gauge.rule[id][lang ? 'en' : 'zh'];
+function el(tag, cls, content) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (content !== undefined) n.textContent = content;
+  return n;
+}
+function localize() {
+  document.documentElement.lang = say('zh-Hans','en');
+  document.title = say('折行尺 · 中英混排断行检查','Wrap Gauge · Chinese headline proof');
+  $('locale').textContent = say('English','中文');
+  $('locale').lang = say('en','zh-Hans');
+  for (const n of document.querySelectorAll('[data-label]')) n.textContent = w(n.dataset.label);
+  for (const n of document.querySelectorAll('[data-aria]')) n.setAttribute('aria-label', w(n.dataset.aria));
+  $('clear').title = w('clear');
+  $('copy').placeholder = w('text');
+  const selected = $('example').value;
+  $('example').replaceChildren(new Option(w('demo'),''), ...examples.map((e,i) => new Option(e[lang],i)));
+  $('example').value = selected;
+  $('receipts').replaceChildren(el('div','',w('units') + ' — ' + gauge.rule.measure.units.join(' · ')),
+    el('div','', w('ids') + ' SHA-256  ' + bundle.pin.sha256));
+  for (const [id, proof] of Object.entries(bundle.records)) {
+    const block = el('div');
+    block.append(el('b','', label(id) + ' · '), document.createTextNode(proof.query + ' · ' + proof.receiptId),
+      el('br'),el('code','',proof.bundleSha256));
+    $('receipts').append(block);
+  }
+}
+
+function specimen(p, variant, settings, px) {
+  const block = el('div','specimen ' + settings.font);
+  block.lang = 'zh-Hans';
+  block.style.cssText = gauge.style(variant, settings.input);
+  block.style.width = px + 'px';
+  block.style.fontSize = settings.size + 'px';
+  const nodes = [];
+  for (const part of gauge.slices(p,variant)) {
+    const n = document.createTextNode(part.text);
+    if (part.keep) {
+      const span = el('span');
+      span.style.whiteSpace = 'nowrap';
+      span.append(n);
+      block.append(span);
+    } else block.append(n);
+    nodes.push({ start: part.start, node:n });
+  }
+  return { block, nodes };
+}
+
+// Range offsets are UTF-16. Move intact graphemes through the text nodes in order.
+function measure({ block, nodes }, p, detail = false) {
+  const rect = block.getBoundingClientRect();
+  const range = document.createRange();
+  const cuts = [], boxes = [];
+  let rowY, right = 0, part = 0;
+  for (const g of p.glyphs) {
+    while (part + 1 < nodes.length && g.from >= nodes[part+1].start) part++;
+    const { node, start } = nodes[part];
+    range.setStart(node, g.from-start);
+    range.setEnd(node, g.to-start);
+    const box = range.getBoundingClientRect();
+    const center = (box.top + box.bottom)/2;
+    // Font fallback may shift glyph bounds within a shared line box.
+    if (rowY !== undefined && center-rowY > parseFloat(block.style.fontSize)*.8) {
+      cuts.push(g.from);
+      rowY = center;
+    }
+    if (rowY === undefined) rowY = center;
+    right = Math.max(right,box.right-rect.left);
+    if (detail) boxes.push({ ...g, left:box.left-rect.left, top:box.top-rect.top,
+      width:box.width, height:box.height });
+  }
+  return { cuts, right, boxes, height:rect.height };
+}
+
+function settingsNow() {
+  const low = Number($('low').value);
+  const text = $('copy').value.replace(/[\t\r\n ]+/g,' ').trim();
+  return { version:1, text, low, high:low+240, size:Number($('size').value),
+    font:$('font').value, input:$('base').value, traces:{} };
+}
+const nextFrame = () => new Promise(done => requestAnimationFrame(done));
+
+async function scan() {
+  clearTimeout(pending);
+  const myRun = ++runId;
+  current = null;
+  const settings = settingsNow();
+  $('proof').hidden = false;
+  $('warning').hidden = true;
+  $('proof').setAttribute('aria-busy','true');
+  $('proof').inert = true;
+  $('print').disabled = true;
+  $('codebox').open = false;
+  $('html').value = '';
+  $('feedback').textContent = w('busy');
+  try {
+    if (!settings.text) throw new Error(w('empty'));
+    if (!Intl.Segmenter || !CSS.supports('line-break','anywhere')) throw new Error(w('unsupported'));
+    const p = gauge.prepare(settings.text);
+    await document.fonts.ready;
+    if (myRun !== runId) return;
+    const traces = settings.traces;
+    const modes = gauge.modes.filter(m => (m !== 'balanced' || CSS.supports('text-wrap','balance'))
+      && (m !== 'joined' || p.groups.length));
+    for (const m of modes) traces[m] = [];
+    // Batch writes before reads. Each tested width is a real text layout.
+    const batch = p.glyphs.length > 65 ? 12 : 32;
+    let budget = performance.now();
+    for (let x = settings.low; x <= settings.high; x += batch) {
+      if (myRun !== runId) return;
+      const runs = [];
+      for (const mode of modes) {
+        for (let i=x; i<=Math.min(settings.high,x+batch-1); i++) {
+          runs.push({ mode, i, view:specimen(p,mode,settings,i) });
+        }
+      }
+      $('lab').replaceChildren(...runs.map(r => r.view.block));
+      for (const r of runs) {
+        const { cuts, right } = measure(r.view,p);
+        gauge.append(traces[r.mode],r.i,cuts,right);
+      }
+      $('lab').replaceChildren();
+      if (performance.now()-budget > 36) {
+        $('feedback').textContent = w('busy')+' '+Math.min(x+batch-settings.low,241)+'/241';
+        await nextFrame();
+        budget = performance.now();
+      }
+    }
+    if (myRun !== runId) return;
+    current = { ...gauge.evaluate(settings), settings };
+    width = current.focus;
+    $('proof').setAttribute('aria-busy','false');
+    $('proof').inert = false;
+    $('print').disabled = false;
+    render();
+  } catch (e) {
+    if (myRun !== runId) return;
+    current = null;
+    $('proof').hidden = true;
+    $('lab').replaceChildren();
+    $('warning').hidden = false;
+    $('warning').textContent = e.message;
+    $('feedback').textContent = '';
+  }
+}
+
+function preview(id, variant, row) {
+  const { p, settings } = current;
+  const frame = $(id);
+  const swatch = el('div','swatch');
+  const view = specimen(p,variant,settings,width);
+  swatch.append(view.block);
+  frame.replaceChildren(swatch);
+  const layout = measure(view,p,true);
+  const available = Math.max(1,frame.parentElement.clientWidth - 32);
+  const full = Math.max(width,Math.ceil(layout.right));
+  const scale = Math.min(1, available / full);
+  frame.style.width = full * scale + 'px';
+  frame.style.height = layout.height * scale + 'px';
+  swatch.style.width = width + 'px';
+  swatch.style.transform = 'scale(' + scale + ')';
+  const info = $(id + 'info');
+  info.replaceChildren();
+  for (const glyph of layout.boxes) {
+    const hot = row.issues.some(f => f.id === 'overflow'
+      ? glyph.left + glyph.width > width + gauge.rule.overflow.tolerance
+      : f.from <= glyph.from && f.to >= glyph.to);
+    if (!hot) continue;
+    const marker = el('span','mark');
+    for (const key of ['left','top','width','height']) marker.style[key] = glyph[key] + 'px';
+    swatch.append(marker);
+  }
+  if (!row.issues.length) info.append(el('span','pass','✓ ' + w('lineclear')));
+  for (const issue of row.issues) {
+    const value = issue.id === 'overflow' ? '+'+issue.over.toFixed(1)+' px' :
+      '「'+p.text.slice(issue.from,issue.to)+'」';
+    info.append(el('span','fail', label(issue.id)+' '+value));
+  }
+  if (scale < 1) info.append(el('small','',w('scale')+' '+Math.floor(scale*100)+'%'));
+}
+function choose(value) {
+  if (!current) return;
+  const { results, winner, settings:{low,high} } = current;
+  width = Math.max(low,Math.min(high,Math.round(value || low)));
+  $('slider').value = $('where').value = width;
+  $('prev').disabled = width === low;
+  $('next').disabled = width === high;
+  $('cursor').style.left = ((width-low+.5)/(high-low+1)*100)+'%';
+  preview('before','original',results.original.rows[width-low]);
+  preview('after',winner,results[winner].rows[width-low]);
+}
+function paint(id, result) {
+  const {low,high} = current.settings;
+  const count = high-low+1;
+  $('count'+id).textContent = result.bad + ' / ' + count;
+  $('bands'+id).replaceChildren(...result.ranges.map(([a,b]) => {
+    const seg = el('span');
+    seg.style.left = ((a-low)*100/count)+'%';
+    seg.style.width = ((b-a+1)*100/count)+'%';
+    return seg;
+  }));
+}
+function render() {
+  const { p, settings, winner, results } = current;
+  const { low, high } = settings;
+  const original = results.original, best = results[winner];
+  $('feedback').textContent = w('ready');
+  $('beforetag').textContent = w(settings.input) + ' · ' + settings.size + ' px';
+  $('strategy').textContent = w(winner === 'original' ? 'initial' : winner);
+  $('status').textContent = say(`需复核的栏宽从 ${original.bad} 个减至 ${best.bad} 个`,
+    `Widths to review fell from ${original.bad} to ${best.bad}`);
+  if (original.bad === best.bad) $('status').textContent = original.bad
+    ? say(`仍有 ${best.bad} 个栏宽需复核`,`${best.bad} widths need review`)
+    : say('所有栏宽均通过检查','All measured widths passed');
+  $('explain').textContent = w('note');
+  $('jump').disabled = !original.bad;
+  const interior = !original.rows[0].issues.length && !original.rows.at(-1).issues.length;
+  $('summary').textContent = interior && original.bad
+    ? say(`${low} 和 ${high} px 两端都正常，中间有 ${original.bad} 个栏宽出错。`,
+      `Both ${low} and ${high} px pass. ${original.bad} widths between them fail.`)
+    : say('检查每个整数栏宽，优先保留已通过的排法。','Every integer width is measured. Previously clear widths must still pass.');
+  for (const input of [$('slider'),$('where')]) {
+    input.min = low;
+    input.max = high;
+  }
+  $('ticks').replaceChildren(...Array.from({length:5},(_,i)=>el('span','', low+i*60)));
+  paint(1,original);
+  paint(2,best);
+  $('findings').replaceChildren();
+  for (const id of Object.keys(gauge.rule)) {
+    const spans = gauge.intervals(original.rows,r=>r.issues.some(f=>f.id===id));
+    if (!spans.length) continue;
+    const row = el('div');
+    row.append(el('b','',label(id)));
+    for (const [a,b] of spans) {
+      const button = el('button','',(a === b ? a : a+'–'+b)+' px');
+      button.onclick = () => { choose(a); $('slider').focus(); };
+      row.append(button);
+    }
+    $('findings').append(row);
+  }
+  if (!original.bad) $('findings').append(el('p','',w('infoPass')));
+  const tips = { strict:'infoStrict', joined:'infoJoined', balanced:'infoBalanced',
+    original:original.bad ? 'infoOriginal':'infoPass' };
+  const idea = winner === 'balanced' && !p.groups.length
+    ? say('启用严格断行，再用 text-wrap: balance 均衡行长。','Use strict breaks and text-wrap: balance to even out line lengths.')
+    : w(tips[winner]);
+  $('tip').textContent = idea + (winner==='original' ? '' : ' '+w('clean'));
+  $('comparison').replaceChildren();
+  for (const [key, result] of Object.entries(results)) {
+    const tr = el('tr', key===winner ? 'chosen':'');
+    const name = key==='original' ? w('before') : w(key);
+    const state = result.addedOverflow ? say('新增溢出','Adds overflow') :
+      result.newBad ? say(`新增 ${result.newBad} 个`,`${result.newBad} new`) :
+      (key===winner ? say('推荐','Selected') : '—');
+    tr.append(el('td','',name),el('td','',result.bad), el('td','',state));
+    $('comparison').append(tr);
+  }
+  $('comparetitle').textContent = say('各排法的复核数量与取舍','Compare flagged widths and trade-offs');
+  const family = getComputedStyle(specimenForFont(settings)).fontFamily;
+  $('lab').replaceChildren();
+  const css = 'margin:0;font-family:'+family+';font-size:'+settings.size+
+    'px;font-weight:600;line-height:1.55;letter-spacing:normal;font-variant-numeric:tabular-nums;direction:ltr;text-align:left;'+gauge.style(winner, settings.input);
+  $('html').value = '<h2 lang="zh-Hans" style="' + css.replaceAll('"','&quot;') + '">' +
+    gauge.markup(p,winner) + '</h2>';
+  choose(width);
+}
+function specimenForFont(settings) {
+  const view = specimen(current.p,current.winner,settings,width);
+  $('lab').replaceChildren(view.block);
+  return view.block;
+}
+function demo(n) {
+  $('copy').value = examples[n][2];
+  $('base').value = examples[n][3];
+  $('example').value = n;
+  scan();
+}
+$('prev').onclick = ()=> choose(width-1);
+$('next').onclick = ()=> choose(width+1);
+$('where').onchange = e => choose(Number(e.target.value));
+$('where').onkeydown = e => { if(e.key === 'Enter') e.target.blur(); };
+$('slider').oninput = e => choose(Number(e.target.value));
+$('jump').onclick = () => {
+  const ranges = current.results.original.ranges;
+  choose((ranges.find(([start]) => start > width) || ranges[0])[0]);
+};
+$('example').onchange = e => {if (e.target.value !== '') demo(+e.target.value);};
+for (const k of ['font','size','base','low']) $(k).onchange = scan;
+$('copy').oncompositionstart = () => { composing = true; };
+$('copy').oncompositionend = () => { composing = false; schedule(); };
+function schedule() {
+  runId++;
+  current = null;
+  $('example').value = '';
+  $('proof').inert = true;
+  $('proof').setAttribute('aria-busy','true');
+  $('print').disabled = true;
+  clearTimeout(pending);
+  if (!composing) pending = setTimeout(scan,260);
+}
+$('copy').oninput = schedule;
+$('copy').onkeydown = e => { if (e.key==='Enter' && !e.isComposing) scan(); };
+$('scan').onclick = scan;
+$('clear').onclick = () => { $('copy').value=''; $('example').value=''; $('copy').focus(); scan(); };
+$('locale').onclick = () => { lang = 1-lang; localize(); current ? render() : scan(); };
+$('snippet').onclick = () => {
+  $('codebox').open = !$('codebox').open;
+  if ($('codebox').open) $('html').focus();
+};
+$('clipboard').onclick = async () => {
+  $('html').select();
+  try {
+    await navigator.clipboard.writeText($('html').value);
+    $('clipboard').textContent = w('copied');
+  } catch {
+    $('clipboard').textContent = w('fallback');
+  }
+  setTimeout(() => $('clipboard').textContent = w('clipboard'),2400);
+};
+$('print').onclick = () => { if(current) window.print(); };
+$('save').onclick = () => {
+  const data = { ...current.settings, pack:bundle.pin };
+  const link = el('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+'\n'], {type:'application/json'}));
+  link.download = 'wrap-gauge.local.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href),3000);
+};
+window.addEventListener('resize', () => choose(width));
+window.addEventListener('beforeprint',()=>choose(width));
+window.addEventListener('afterprint',()=>choose(width));
+localize();
+demo(0);
+</script>
+</body>
+</html>

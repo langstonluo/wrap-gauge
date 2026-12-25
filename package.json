@@ -1,0 +1,30 @@
+{
+  "name": "wrap-gauge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Find the exact column widths at which a bilingual headline breaks an editorial rule. Replay the evidence with a local Knolo pack.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/layout.test.mjs test/proof.test.mjs",
+    "browser": "node test/browser.mjs",
+    "build": "node scripts/build.mjs",
+    "record": "node scripts/record.mjs",
+    "site": "node scripts/site.mjs",
+    "audit:layout": "node scripts/audit.mjs",
+    "replay": "node scripts/replay.mjs",
+    "verify": "node scripts/verify.mjs",
+    "check": "npm test && npm run verify && npm run replay"
+  },
+  "dependencies": {
+    "@knolo/box": "0.1.4",
+    "@knolo/cli": "6.2.13",
+    "@knolo/core": "6.2.7",
+    "@knolo/mcp": "0.2.6"
+  },
+  "devDependencies": {
+    "playwright-core": "1.62.1"
+  }
+}
