@@ -1,0 +1,100 @@
+{
+  "measure": {
+    "rule": {
+      "id": "measure",
+      "query": "quantity unit",
+      "zh": "数值与单位拆分",
+      "en": "Split measurement",
+      "units": [
+        "km",
+        "cm",
+        "mm",
+        "kg",
+        "mg",
+        "ml",
+        "mL",
+        "kWh",
+        "GHz",
+        "MHz",
+        "Hz",
+        "GB",
+        "MB",
+        "px",
+        "m²",
+        "m³",
+        "m",
+        "g",
+        "L",
+        "h",
+        "°C",
+        "℃",
+        "%",
+        "公里",
+        "千米",
+        "米",
+        "厘米",
+        "毫米",
+        "千克",
+        "克",
+        "毫升",
+        "升",
+        "小时",
+        "分钟",
+        "元",
+        "折",
+        "天",
+        "份",
+        "页",
+        "张",
+        "位",
+        "名",
+        "件",
+        "个",
+        "人",
+        "岁",
+        "场"
+      ]
+    },
+    "objectId": "sha256-f904ca31c693af7ab62072b090214525b6da6b11bde399456a3d63ba7402860a"
+  },
+  "opening": {
+    "rule": {
+      "id": "opening",
+      "query": "opening stranded",
+      "zh": "前括号或引号留在行尾",
+      "en": "Stranded opener",
+      "marks": "（〔［｛〈《「『【〖“‘([{"
+    },
+    "objectId": "sha256-6313c9dd25b9c7ffa185aef2d1e38928bb96097b9579c86023964d595cfa1f70"
+  },
+  "closing": {
+    "rule": {
+      "id": "closing",
+      "query": "closing punctuation",
+      "zh": "标点落在行首",
+      "en": "Leading punctuation",
+      "marks": "，。；：！？、）〕］｝〉》」』】〗”’％,.;:!?)]}"
+    },
+    "objectId": "sha256-e6f8278b11c850465d2bab056205eff8ad20f68ce2e46125f578f1600f044abd"
+  },
+  "tail": {
+    "rule": {
+      "id": "tail",
+      "query": "solitary Han",
+      "zh": "末行只剩一个汉字",
+      "en": "Single Han character",
+      "terminal": "，。；：！？、）〕］｝〉》」』】〗”’％,.;:!?)]}"
+    },
+    "objectId": "sha256-29af2a5074af31448d7c2170499e58c8e9347300f7597b02862f8641c0027469"
+  },
+  "overflow": {
+    "rule": {
+      "id": "overflow",
+      "query": "horizontal overflow",
+      "zh": "文字超出栏宽",
+      "en": "Column overflow",
+      "tolerance": 0.5
+    },
+    "objectId": "sha256-5bfc65714efb08892857bcace084a9ad8ae293f2bc49f36d93a1648bcc0a8844"
+  }
+}
