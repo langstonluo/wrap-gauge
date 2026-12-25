@@ -16,6 +16,7 @@ const words = {
   limitations:['本工具按简体中文标题的五条编辑约定检查横排文字。每次用本机浏览器实际排版，逐像素读取字形的行位置。数值匹配只覆盖规则表列出的单位。英文单词断开、任意语言的语义、标点用法及分数格式需人工复核。','This house style covers five checks for horizontal Simplified Chinese headlines. The browser measures grapheme positions at each integer column width. Only listed units are recognized. Review English word breaks, meaning, punctuation usage and fractions separately.'],
   private:['输入内容不离开本页。测量记录含原文和行位置，请自行保管。下方的查询凭据只含公开规则。','Text stays on this page. Downloads contain the headline and line positions. Keep them private. The receipts below cover public rules only.'],
   boundary:['本页内置已从本地 Knolo 知识包读取的规则。凭据可用配套脚本离线重放，只核对取回的规则。浏览器、设备和字体变化会改变换行。','The tool embeds rules retrieved from a local Knolo image. The accompanying scripts replay the receipts offline to check rule retrieval. Measurements depend on the device, fonts and browser.'],
+  project:['GitHub 源码与样单','Source and sample on GitHub'],
   footer:['仅在本机排版，文字不会上传','Local layout. No text is uploaded.'],
   initial:['保留原稿','Keep original'],strict:['严格断行','Strict wrapping'],joined:['严格断行，数值与单位同行','Strict wrapping + joined units'],
   balanced:['数值与单位同行，均衡行长','Joined units + balanced lines'],

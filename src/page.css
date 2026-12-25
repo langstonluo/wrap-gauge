@@ -95,7 +95,10 @@ summary{color:var(--blue);font-size:14px;padding:6px 0}
 #method p{margin:8px 0}
 #receipts{font-size:13px;overflow-wrap:anywhere}
 #receipts div{margin-top:6px}
-footer.wrap{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding:18px 0 28px;gap:12px}
+footer.wrap{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding:13px 0 23px;gap:4px 14px;flex-wrap:wrap}
+.project{display:inline-flex;align-items:center;min-height:34px;gap:4px;color:var(--blue);font-weight:600;text-underline-offset:3px;text-decoration-thickness:1px}
+.project:hover{text-decoration-thickness:2px}
+@media screen and (max-width:620px){.project{order:1}footer.wrap{padding-bottom:14px}}
 #lab{position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;z-index:-1;contain:layout style}
 @media(max-width:940px){
  .wrap{width:calc(100% - 44px)}.selectors{gap:7px 12px}.sheet{padding:16px}.local{display:none}
@@ -130,7 +133,7 @@ footer.wrap{font-size:13px;color:var(--muted);border-top:1px solid var(--line);p
 @media print{
  @page{margin:13mm}
  .wrap{width:100%}body{background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- .actions,.inputline,.tools,#method,#codebox,#jump,#example,#feedback,#lab,.step button,#slider,.compare:not([open]),#explain{display:none!important}
+ .project,.actions,.inputline,.tools,#method,#codebox,#jump,#example,#feedback,#lab,.step button,#slider,.compare:not([open]),#explain{display:none!important}
  .bar{min-height:46px}.entry{margin:12px 0}.lead{margin-bottom:5px}
  .samples{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet{break-inside:avoid}
  .sheet+.sheet{border-top:0;border-left:1px solid #c9d7ed}
