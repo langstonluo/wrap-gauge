@@ -1,12 +1,14 @@
 # Wrap Gauge · 折行尺
 
+[**在线试用 / Try it**](https://langstonluo.github.io/wrap-gauge/) · [**中英样单 / Sample review**](wrap-gauge-review.pdf) · [**定制复核 / Custom review**](#optional-custom-review)
+
 At 240 and 480 pixels, the headline below passes every check. At 360 pixels, the reader gets **12** at the end of one line and **km** at the start of the next. Which other widths did two screenshots miss?
 
 ![At 360 px the original headline splits 12 km. The proposed headline keeps it together. Two colored tracks show where the original needs review.](preview.png)
 
 **[Download the offline tool](https://github.com/langstonluo/wrap-gauge/raw/refs/heads/main/index.html)** and open the saved HTML file in a recent desktop browser with Chinese fonts. No install, model, server or account is needed to measure a title. Choose 中文 or English. Enter one headline, move the blue line, then select a flagged range to see the exact break. Print a proof or copy the proposed HTML.
 
-**中文**　下载 [index.html](index.html) 后用浏览器打开。输入一行标题，选择字号与栏宽，拖动蓝线查看原稿和建议排法。点击问题区间可直接定位。页面在本地测量，下载的记录包含输入原文，请妥善保管。
+**中文**　[在线试用](https://langstonluo.github.io/wrap-gauge/)或[下载离线版](https://github.com/langstonluo/wrap-gauge/raw/refs/heads/main/index.html)。输入一行标题，选择字号与栏宽，拖动蓝线查看原稿和建议排法。点击问题区间可直接定位。页面在本地测量，下载的记录包含输入原文，请妥善保管。
 
 ## A case you can replay
 
@@ -58,4 +60,10 @@ See the [verification output](proof/measure.verify.json), [citation](proof/measu
 
 ## Optional custom review
 
+[See a two-page sample / 查看两页样单](wrap-gauge-review.pdf) · Original examples, tested in Chrome and Edge. The long bookshop name still breaks awkwardly after the automatic scan. Page two shows four optional break points that fix it in this sample. The book title takes an extra line at 304 px, so check the available height too.
+
 For a public Chinese or bilingual page, a **US$129** fixed-scope review covers up to ten headlines, a before-and-after width report and suggested HTML or CSS. The work is AI-assisted. [Request a scope check](https://github.com/langstonluo/wrap-gauge/issues/new?title=Headline+review+request) with a public example and your target widths. Confirm scope, timing and payment terms before starting. Keep contact details, credentials and private material out of public issues.
+
+**中文服务**　129 美元，复核一个公开页面的最多 10 条中文或中英混排标题。交付修改前后对照、需要复核的栏宽区间和可复制的 HTML 或 CSS。使用 AI 辅助，不需要网站后台权限。
+
+[提交一条公开示例和目标栏宽](https://github.com/langstonluo/wrap-gauge/issues/new?title=Headline+review+request)。这是公开留言，先确认范围、交期和付款方式再开始。请勿提交联系方式、账号信息、内部文案或其他非公开资料。
