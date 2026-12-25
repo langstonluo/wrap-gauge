@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="x-dns-prefetch-control" content="off">
+<meta name="description" content="逐像素检查中文和中英混排标题，定位数字单位拆分与行尾孤字。Find awkward line breaks in Chinese and bilingual headlines and compare CSS fixes across 241 column widths.">
 <title>折行尺 · Wrap Gauge</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:light;--ink:#142744;--muted:#506483;--line:#d8e1ee;--blue:#214bc2;--aqua:#056753;--rose:#aa2049;--body:"Segoe UI","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
@@ -102,7 +105,10 @@ summary{color:var(--blue);font-size:14px;padding:6px 0}
 #method p{margin:8px 0}
 #receipts{font-size:13px;overflow-wrap:anywhere}
 #receipts div{margin-top:6px}
-footer.wrap{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding:18px 0 28px;gap:12px}
+footer.wrap{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding:13px 0 23px;gap:4px 14px;flex-wrap:wrap}
+.project{display:inline-flex;align-items:center;min-height:34px;gap:4px;color:var(--blue);font-weight:600;text-underline-offset:3px;text-decoration-thickness:1px}
+.project:hover{text-decoration-thickness:2px}
+@media screen and (max-width:620px){.project{order:1}footer.wrap{padding-bottom:14px}}
 #lab{position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;z-index:-1;contain:layout style}
 @media(max-width:940px){
  .wrap{width:calc(100% - 44px)}.selectors{gap:7px 12px}.sheet{padding:16px}.local{display:none}
@@ -137,7 +143,7 @@ footer.wrap{font-size:13px;color:var(--muted);border-top:1px solid var(--line);p
 @media print{
  @page{margin:13mm}
  .wrap{width:100%}body{background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- .actions,.inputline,.tools,#method,#codebox,#jump,#example,#feedback,#lab,.step button,#slider,.compare:not([open]),#explain{display:none!important}
+ .project,.actions,.inputline,.tools,#method,#codebox,#jump,#example,#feedback,#lab,.step button,#slider,.compare:not([open]),#explain{display:none!important}
  .bar{min-height:46px}.entry{margin:12px 0}.lead{margin-bottom:5px}
  .samples{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet{break-inside:avoid}
  .sheet+.sheet{border-top:0;border-left:1px solid #c9d7ed}
@@ -269,7 +275,14 @@ footer.wrap{font-size:13px;color:var(--muted);border-top:1px solid var(--line);p
   </article>
   <noscript>请开启 JavaScript 在本地测量排版。 Enable JavaScript for local text measurement.</noscript>
 </main>
-<footer class="wrap"><span data-label="footer">仅在本机排版，文字不会上传</span><span>Wrap Gauge 1.0</span></footer>
+<footer class="wrap">
+  <span data-label="footer">仅在本机排版，文字不会上传</span>
+  <a class="project" href="https://github.com/langstonluo/wrap-gauge" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">
+    <span data-label="project">GitHub 源码与样单</span>
+    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12l8-8M4.5 4H12v7.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+  <span>Wrap Gauge 1.0</span>
+</footer>
 <div id="lab" aria-hidden="true"></div>
 <script>// Both the browser and the independent JSON replay use the same pure evaluator.
 function makeGauge(evidence) {
@@ -438,6 +451,7 @@ const words = {
   limitations:['本工具按简体中文标题的五条编辑约定检查横排文字。每次用本机浏览器实际排版，逐像素读取字形的行位置。数值匹配只覆盖规则表列出的单位。英文单词断开、任意语言的语义、标点用法及分数格式需人工复核。','This house style covers five checks for horizontal Simplified Chinese headlines. The browser measures grapheme positions at each integer column width. Only listed units are recognized. Review English word breaks, meaning, punctuation usage and fractions separately.'],
   private:['输入内容不离开本页。测量记录含原文和行位置，请自行保管。下方的查询凭据只含公开规则。','Text stays on this page. Downloads contain the headline and line positions. Keep them private. The receipts below cover public rules only.'],
   boundary:['本页内置已从本地 Knolo 知识包读取的规则。凭据可用配套脚本离线重放，只核对取回的规则。浏览器、设备和字体变化会改变换行。','The tool embeds rules retrieved from a local Knolo image. The accompanying scripts replay the receipts offline to check rule retrieval. Measurements depend on the device, fonts and browser.'],
+  project:['GitHub 源码与样单','Source and sample on GitHub'],
   footer:['仅在本机排版，文字不会上传','Local layout. No text is uploaded.'],
   initial:['保留原稿','Keep original'],strict:['严格断行','Strict wrapping'],joined:['严格断行，数值与单位同行','Strict wrapping + joined units'],
   balanced:['数值与单位同行，均衡行长','Joined units + balanced lines'],
