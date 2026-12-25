@@ -1,0 +1,51 @@
+{
+  "widths": 241,
+  "findings": [
+    {
+      "id": "measure",
+      "intervals": [
+        [
+          332,
+          392
+        ]
+      ],
+      "objectId": "sha256-f904ca31c693af7ab62072b090214525b6da6b11bde399456a3d63ba7402860a",
+      "bundleSha256": "sha256-db363c7a150aff3bed8167732126e7efa86d607c7a7396976e6ed5a6b1d9e4ac"
+    },
+    {
+      "id": "tail",
+      "intervals": [
+        [
+          256,
+          287
+        ]
+      ],
+      "objectId": "sha256-29af2a5074af31448d7c2170499e58c8e9347300f7597b02862f8641c0027469",
+      "bundleSha256": "sha256-2fc89a61f0f3898e41154aacabe24d365d1251008956cdc7fdcef2d605ca498d"
+    }
+  ],
+  "counts": {
+    "original": {
+      "flaggedWidths": 93,
+      "newlyFlagged": 0,
+      "addedOverflow": false
+    },
+    "strict": {
+      "flaggedWidths": 93,
+      "newlyFlagged": 0,
+      "addedOverflow": false
+    },
+    "joined": {
+      "flaggedWidths": 32,
+      "newlyFlagged": 0,
+      "addedOverflow": false
+    },
+    "balanced": {
+      "flaggedWidths": 0,
+      "newlyFlagged": 0,
+      "addedOverflow": false
+    }
+  },
+  "winner": "balanced",
+  "focus": 360
+}
